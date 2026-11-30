@@ -359,6 +359,15 @@
     }
   ];
 
+  /* Thanksgiving week: a holiday (it comes off the eligible days, the
+     denominator), but a day you do go in still counts toward your total
+     (the numerator). These days stay clickable on the calendar. */
+  const COUNTS_IF_ATTENDED = new Set([
+    ...expandDateRange("2025-11-24", "2025-11-28"),
+    ...expandDateRange("2026-11-23", "2026-11-27"),
+    ...expandDateRange("2027-11-22", "2027-11-26")
+  ]);
+
   /* Utility functions */
   function isWeekend(dateStr) {
     const d = new Date(dateStr + 'T00:00:00');
@@ -431,7 +440,7 @@
 
     return attendedDates.filter(date => {
       const inWindow = date >= period.windowStart && date <= period.windowEnd;
-      const notExcluded = !allExclusions.includes(date);
+      const notExcluded = !allExclusions.includes(date) || COUNTS_IF_ATTENDED.has(date);
       const notWeekend = !isWeekend(date);
       return inWindow && notExcluded && notWeekend;
     }).length;
@@ -455,9 +464,11 @@
     const isException = exceptionDates && exceptionDates.includes(dateStr);
     const isAttended = attendedDates.includes(dateStr);
     const periodCount = periods.filter(p => dateStr >= p.windowStart && dateStr <= p.windowEnd).length;
+    const countsIfAttended = isHoliday && COUNTS_IF_ATTENDED.has(dateStr);
 
     let type = 'available';
     if (isWeekendDay) type = 'weekend';
+    else if (countsIfAttended && isAttended) type = 'attended';
     else if (isHoliday) type = 'holiday';
     else if (isException) type = 'exception';
     else if (isAttended) type = 'attended';
@@ -465,7 +476,8 @@
     return {
       type: type,
       periodCount: periodCount,
-      clickable: !isWeekendDay && !isHoliday
+      countsIfAttended: countsIfAttended,
+      clickable: !isWeekendDay && (!isHoliday || countsIfAttended)
     };
   }
 
@@ -505,6 +517,15 @@
     }, [attendedDates, exceptionDates, strategySessions]);
 
     const toggleAttendance = (dateStr) => {
+      if (COUNTS_IF_ATTENDED.has(dateStr)) {
+        // Thanksgiving week: Holiday <-> Attended
+        if (attendedDates.includes(dateStr)) setAttendedDates(prev => prev.filter(d => d !== dateStr));
+        else {
+          setExceptionDates(prev => prev.filter(d => d !== dateStr));
+          setAttendedDates(prev => [...prev, dateStr].sort());
+        }
+        return;
+      }
       // Three-state cycle: Available -> Attended -> Exception -> Available
       if (!attendedDates.includes(dateStr) && !exceptionDates.includes(dateStr)) {
         // Available -> Attended
@@ -887,6 +908,9 @@
           aria-label={status.clickable ? `${day}, ${status.type}` : undefined}
         >
           <div className={`tw-font-bold tw-text-base ${textColor}`}>{day}</div>
+          {status.countsIfAttended && (
+            <div className="tw-absolute tw-top-2 tw-right-2 tw-text-[10px] tw-font-semibold tw-text-blue-700" title="Holiday, but counts if you go in">counts</div>
+          )}
           {status.periodCount > 0 && (
             <div className="tw-inline-flex tw-items-center tw-gap-1 tw-mt-1.5 tw-px-1.5 tw-py-0.5 tw-bg-white/60 tw-rounded-md tw-text-xs tw-font-medium tw-text-gray-700">
               <svg className="tw-w-3 tw-h-3" fill="currentColor" viewBox="0 0 20 20">
@@ -988,6 +1012,7 @@
               <div>
                 <p className="tw-text-sm tw-font-bold tw-text-gray-900 tw-mb-1">How to mark attendance</p>
                 <p className="tw-text-sm tw-text-gray-800">Click any available day to cycle through: <span className="tw-font-mono tw-font-semibold tw-text-[#0066FF]">Available → Attended → Exception → Available</span></p>
+                <p className="tw-text-sm tw-text-gray-800 tw-mt-2">Thanksgiving week is a holiday, so it comes off your eligible days, but any day you go in still counts toward your total. Click those days (marked <span className="tw-font-semibold tw-text-blue-700">counts</span>) to mark them attended.</p>
               </div>
             </div>
           </div>
