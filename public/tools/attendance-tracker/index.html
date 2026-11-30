@@ -71,7 +71,14 @@
 <script type="text/babel">
   const { useState, useEffect } = React;
 
-  /* Period data with all 13 periods from 2026 schedule */
+  /* Period data. Periods 1-12 are from the 2026 schedule; 12-24 from the
+     2026-2027 schedule (they agree on the Dec 2, 2026 period). The 2026
+     schedule's provisional "Jan 6, 2027" period was superseded by the new
+     schedule's Jan 27, 2027 period.
+
+     Saved data is only a list of dates (localStorage 'c1_attendance_tracker'),
+     never tied to a period, so adding or changing periods here keeps
+     everyone's marked days: they are simply counted against the new windows. */
 
   function expandDateRange(startStr, endStr) {
     const dates = [];
@@ -209,16 +216,145 @@
       windowEnd: "2026-11-13",
       holidays: ["2026-09-07", "2026-10-12", "2026-11-11"]
     },
+    /* ── 2026-2027 schedule ── */
     {
       id: 13,
-      name: "Jan 6 Period",
-      communicationDate: "2027-01-06",
-      windowStart: "2026-09-21",
-      windowEnd: "2026-12-18",
+      name: "Jan 27 Period",
+      communicationDate: "2027-01-27",
+      dataPullDate: "2027-01-20",
+      windowStart: "2026-10-19",
+      windowEnd: "2027-01-15",
       holidays: [
-        "2026-10-12",
         "2026-11-11",
-        ...expandDateRange("2026-11-23", "2026-11-27")
+        ...expandDateRange("2026-11-23", "2026-11-27"),
+        ...expandDateRange("2026-12-21", "2027-01-01")
+      ]
+    },
+    {
+      id: 14,
+      name: "Feb 24 Period",
+      communicationDate: "2027-02-24",
+      dataPullDate: "2027-02-17",
+      windowStart: "2026-11-16",
+      windowEnd: "2027-02-12",
+      holidays: [
+        ...expandDateRange("2026-11-23", "2026-11-27"),
+        ...expandDateRange("2026-12-21", "2027-01-01"),
+        "2027-01-18"
+      ]
+    },
+    {
+      id: 15,
+      name: "Mar 31 Period",
+      communicationDate: "2027-03-31",
+      dataPullDate: "2027-03-24",
+      windowStart: "2026-12-21",
+      windowEnd: "2027-03-19",
+      holidays: [
+        ...expandDateRange("2026-12-21", "2027-01-01"),
+        "2027-01-18",
+        "2027-02-15"
+      ]
+    },
+    {
+      id: 16,
+      name: "Apr 28 Period",
+      communicationDate: "2027-04-28",
+      dataPullDate: "2027-04-21",
+      windowStart: "2027-01-18",
+      windowEnd: "2027-04-16",
+      holidays: ["2027-01-18", "2027-02-15"]
+    },
+    {
+      id: 17,
+      name: "May 26 Period",
+      communicationDate: "2027-05-26",
+      dataPullDate: "2027-05-19",
+      windowStart: "2027-02-15",
+      windowEnd: "2027-05-14",
+      holidays: ["2027-02-15"]
+    },
+    {
+      id: 18,
+      name: "Jun 30 Period",
+      communicationDate: "2027-06-30",
+      dataPullDate: "2027-06-23",
+      windowStart: "2027-03-22",
+      windowEnd: "2027-06-18",
+      holidays: [
+        ...expandDateRange("2027-05-24", "2027-05-27"),   // 2027 Strategy sessions
+        "2027-05-31"
+      ]
+    },
+    {
+      id: 19,
+      name: "Jul 28 Period",
+      communicationDate: "2027-07-28",
+      dataPullDate: "2027-07-21",
+      windowStart: "2027-04-19",
+      windowEnd: "2027-07-16",
+      holidays: [
+        ...expandDateRange("2027-05-24", "2027-05-27"),   // 2027 Strategy sessions
+        "2027-05-31",
+        "2027-06-18",
+        ...expandDateRange("2027-07-05", "2027-07-09")
+      ]
+    },
+    {
+      id: 20,
+      name: "Aug 25 Period",
+      communicationDate: "2027-08-25",
+      dataPullDate: "2027-08-18",
+      windowStart: "2027-05-17",
+      windowEnd: "2027-08-13",
+      holidays: [
+        ...expandDateRange("2027-05-24", "2027-05-27"),   // 2027 Strategy sessions
+        "2027-05-31",
+        "2027-06-18",
+        ...expandDateRange("2027-07-05", "2027-07-09")
+      ]
+    },
+    {
+      id: 21,
+      name: "Sep 29 Period",
+      communicationDate: "2027-09-29",
+      dataPullDate: "2027-09-22",
+      windowStart: "2027-06-21",
+      windowEnd: "2027-09-17",
+      holidays: [
+        ...expandDateRange("2027-07-05", "2027-07-09"),
+        "2027-09-06"
+      ]
+    },
+    {
+      id: 22,
+      name: "Oct 27 Period",
+      communicationDate: "2027-10-27",
+      dataPullDate: "2027-10-20",
+      windowStart: "2027-07-19",
+      windowEnd: "2027-10-15",
+      holidays: ["2027-09-06", "2027-10-11"]
+    },
+    {
+      id: 23,
+      name: "Dec 1 Period",
+      communicationDate: "2027-12-01",
+      dataPullDate: "2027-11-17",
+      windowStart: "2027-08-16",
+      windowEnd: "2027-11-12",
+      holidays: ["2027-09-06", "2027-10-11", "2027-11-11"]
+    },
+    {
+      id: 24,
+      name: "Jan 5 Period",
+      communicationDate: "2028-01-05",
+      dataPullDate: "2027-12-22",
+      windowStart: "2027-09-20",
+      windowEnd: "2027-12-17",
+      holidays: [
+        "2027-10-11",
+        "2027-11-11",
+        ...expandDateRange("2027-11-22", "2027-11-26")
       ]
     }
   ];
@@ -338,7 +474,7 @@
     const [attendedDates, setAttendedDates] = useState([]);
     const [exceptionDates, setExceptionDates] = useState([]);
     const [strategySessions, setStrategySessions] = useState([]);
-    const [currentMonth, setCurrentMonth] = useState(new Date(2025, 7, 1));
+    const [currentMonth, setCurrentMonth] = useState(() => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), 1); });
     const [showAllPeriods, setShowAllPeriods] = useState(false);
 
     // Load from localStorage
@@ -572,7 +708,7 @@
                 <svg className="tw-w-7 tw-h-7 tw-text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                 </svg>
-                <h3 className="tw-text-2xl tw-font-bold tw-text-white">All Periods (2026)</h3>
+                <h3 className="tw-text-2xl tw-font-bold tw-text-white">All Periods (2026–2027)</h3>
               </div>
               <button
                 onClick={onClose}
